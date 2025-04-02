@@ -1,13 +1,23 @@
-import { Image, StyleSheet, Platform, Text, Pressable } from 'react-native';
-import { useContext } from 'react';
+import { Image, StyleSheet, Text, Pressable, Animated } from 'react-native';
+import { useContext, useEffect, useRef } from 'react';
 import { Colors } from '@/constants/Colors';
 import { ThemedView } from '@/components/ThemedView';
 import { ThemeContext } from "@/context/ThemeContext";
 
 export default function HomeScreen() {
   const { colorScheme, setColorScheme, theme } = useContext(ThemeContext);
-
   const styles = createStyleSheet(theme, colorScheme);
+
+  // Animation reference
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 800, 
+      useNativeDriver: true,
+    }).start();
+  }, []);
 
   return (
     <ThemedView style={styles.container}>
@@ -15,12 +25,13 @@ export default function HomeScreen() {
         source={require('@/assets/images/kasabot.png')}
         style={styles.image}
       />
-      <ThemedView style={styles.message_container}>
-        <Text style={styles.message}>Hi Franzhane, how can I help you?</Text>
-      </ThemedView>
+      
+      {/* Animated Message Container */}
+      <Animated.View style={[styles.message_container, { opacity: fadeAnim }]}>
+        <Text style={styles.message}>Hi Earl, how can I help you?</Text>
+      </Animated.View>
 
       <ThemedView style={styles.card_container}>
-
         <Pressable>
           <ThemedView style={styles.card}>
             <ThemedView style={styles.frame_container}>
@@ -46,9 +57,7 @@ export default function HomeScreen() {
             </Text>
           </ThemedView>
         </Pressable>
-
       </ThemedView>
-
     </ThemedView>
   );
 }
@@ -83,6 +92,11 @@ function createStyleSheet(theme, colorScheme) {
       zIndex: 10,
       marginTop: -65,
       marginBottom: 80,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 5,
     },
     card_container: {
       justifyContent: "space-evenly",
@@ -92,17 +106,27 @@ function createStyleSheet(theme, colorScheme) {
       width: 300,
       height: 120,
       borderRadius: 12,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 5,
     },
     card: {
       justifyContent: 'center',
       backgroundColor: '#D13464',
       flexDirection: 'column',
-      height: 120,
+      height: 125,
       width: 120,
       zIndex: 10,
       marginBottom: 30,
       borderRadius: 8,
       alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 5,
     },
     frame_container: {
       flexDirection: 'row',
@@ -116,7 +140,8 @@ function createStyleSheet(theme, colorScheme) {
       width: 53,
       height: 53,
       backgroundColor: 'white',
-      borderRadius: 32
+      borderRadius: 32,
+      marginBottom: 10,
     },
     flashcard_image: {
       width: 44,
@@ -129,7 +154,7 @@ function createStyleSheet(theme, colorScheme) {
     details: {
       textAlign: 'center',
       color: 'white',
-      fontSize: 10,
+      fontSize: 12,
     },
   });
 }

@@ -12,6 +12,7 @@ const TextTranslate = () => {
     const { colorScheme, setColorScheme, theme } = useContext(ThemeContext);
     const [isResult, setIsResult] = useState(true);
     const [text, setText] = useState('');
+    const [selectedLanguage, setSelectedLanguage] = useState('English');
     
     const [translations, setTranslations] = useState([]);
 
@@ -19,6 +20,9 @@ const TextTranslate = () => {
         setTranslations([...recent_translations].sort((a, b) => b.id - a.id));
     }, []);
 
+    const toggleLanguage = () => {
+        setSelectedLanguage((prevLang) => (prevLang === 'Bisaya' ? 'English' : 'Bisaya'));
+    };
 
     const styles = createStyleSheet(theme, colorScheme);
 
@@ -34,27 +38,32 @@ const TextTranslate = () => {
             <Text style={styles.recent_to}>{item.to}</Text>
         </ThemedView>
     );
-    
 
     return (
         <ThemedView style={styles.container}>
             <ThemedView style={styles.toggle_translations_container}>
-                <ThemedView style={styles.language_container}>
-                    <Text style={styles.language}>Bisaya</Text>
-                </ThemedView>
-                <Pressable>
-                    <ThemedView style={styles.toggle_button_container}>
-                        <FontAwesome6 name="arrows-rotate" size={24} color={'white'} />
-                    </ThemedView>
-                </Pressable>
-                <ThemedView style={styles.language_container}>
-                    <Text style={styles.language}>English</Text>
-                </ThemedView>
+            <ThemedView style={styles.language_container}>
+                <Text style={styles.language}>{selectedLanguage}</Text>
+            </ThemedView>
+            <Pressable 
+            onPress={toggleLanguage} 
+            style={({ pressed }) => [
+                styles.toggle_button_container, 
+                { opacity: pressed ? 0.7 : 1 }
+            ]}
+            android_ripple={{ color: 'rgba(255, 255, 255, 0.5)' }}
+            >
+                <FontAwesome6 name="arrows-rotate" size={24} color="white" />
+            </Pressable>
+            <ThemedView style={styles.language_container}>
+                <Text style={styles.language}>{selectedLanguage === 'Bisaya' ? 'English' : 'Bisaya'}</Text>
+            </ThemedView>
+
             </ThemedView>
 
             <ThemedView style={styles.translation_container}>
                 <ThemedView style={styles.translation_label_container}>
-                    <Text style={styles.translation_label}>Bisaya</Text>
+                    <Text style={styles.translation_label}>{selectedLanguage}</Text>
                 </ThemedView>
                 <ThemedView style={styles.translation_input_container}>
                     <TextInput 
@@ -69,7 +78,7 @@ const TextTranslate = () => {
 
             <ThemedView style={styles.translation_container}>
                 <ThemedView style={styles.translation_label_container}>
-                    <Text style={styles.translation_label}>English</Text>
+                    <Text style={styles.translation_label}>{selectedLanguage === 'Bisaya' ? 'English' : 'Bisaya'}</Text>
                 </ThemedView>
                 <ThemedView style={styles.translation_input_container}>
                     <Text style={[styles.translation_input, isResult && styles.translation_input_result]}>
@@ -79,7 +88,7 @@ const TextTranslate = () => {
             </ThemedView>
 
             <ThemedView style={styles.recents_label_container}>
-                    <Text style={styles.recents_label}>Recent Translations</Text>
+                <Text style={styles.recents_label}>Recent Translations</Text>
             </ThemedView>
             <ThemedView style={styles.recents_container}>
                 <Animated.FlatList
@@ -184,7 +193,7 @@ function createStyleSheet(theme, colorScheme) {
             shadowOpacity: 0.3,
             shadowRadius: 4,
             elevation: 5,
-            backgroundColor: 'white' //to be changed dynamically
+            backgroundColor: 'white' 
         },
         translation_input_result: {
             color: '#606060',
@@ -203,11 +212,10 @@ function createStyleSheet(theme, colorScheme) {
             padding: 10,
             marginBottom: 1,
             borderRadius: 5,
-            
         },
         recent_item_row:{
             flexDirection: 'row',
-            backgroundColor: 'white', //to be changed dynamically
+            backgroundColor: 'white', 
             justifyContent:'space-between'
         },
         recent_translation_type: {
