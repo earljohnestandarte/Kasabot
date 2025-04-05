@@ -1,5 +1,5 @@
 import { Text, StyleSheet, TextInput, Pressable, View, Animated } from 'react-native';
-import { useContext, useState, useRef } from 'react';
+import { useContext, useState, useRef, useEffect } from 'react';
 import { ThemedView } from '@/components/ThemedView';
 import { ThemeContext } from '@/context/ThemeContext';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -17,20 +17,28 @@ const VoiceTranslate = () => {
   // Create a scale animation reference
   const scaleValue = useRef(new Animated.Value(1)).current;
 
-  const handlePressIn = () => {
-    Animated.spring(scaleValue, {
-      toValue: 0.9,
-      useNativeDriver: true,
-    }).start();
-  };
+  useEffect(() => {
+    if (isRecording) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(scaleValue, {
+            toValue: 1.2,
+            duration: 600,
+            useNativeDriver: true,
+          }),
+          Animated.timing(scaleValue, {
+            toValue: 1,
+            duration: 600,
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
+    } else {
+      scaleValue.stopAnimation();
+      scaleValue.setValue(1); 
+    }
+  }, [isRecording]);
 
-  const handlePressOut = () => {
-    Animated.spring(scaleValue, {
-      toValue: 1,
-      friction: 3,
-      useNativeDriver: true,
-    }).start();
-  };
 
   const styles = createStyleSheet(theme, colorScheme);
 
@@ -88,8 +96,6 @@ const VoiceTranslate = () => {
             setIsRecording(!isRecording);
             if (isRecording) setText('');
           }}
-          onPressIn={handlePressIn}
-          onPressOut={handlePressOut}
           android_ripple={{ color: 'rgba(255,255,255,0.3)', borderless: true }}
         >
           <Animated.View style={[styles.microphone_container, { transform: [{ scale: scaleValue }] }]}>

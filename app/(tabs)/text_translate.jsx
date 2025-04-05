@@ -36,6 +36,7 @@ const TextTranslate = () => {
                 </Pressable>
             </ThemedView>
             <Text style={styles.recent_to}>{item.to}</Text>
+            <Text style={styles.recent_date}>{new Date(item.date).toLocaleDateString()}</Text>
         </ThemedView>
     );
 
@@ -107,132 +108,142 @@ const TextTranslate = () => {
 
 function createStyleSheet(theme, colorScheme) {
     return StyleSheet.create({
-        container: {
-            flex: 1,
-            padding: 20,
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        toggle_translations_container: {
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            padding: 20,
-            gap: 15,
-            marginTop: 10
-        },
-        language_container: {
-            backgroundColor: 'white',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 10,
-            width: 120,
-            borderRadius: 8,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 4,
-            elevation: 5,
-        },
-        toggle_button_container: {
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 10,
-            backgroundColor: '#E66089',
-            borderRadius: 8,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 4,
-            elevation: 5,
-        },
-        language: {
-            fontSize: 19,
-            fontWeight: 'medium',
-            color: '#606060',
-        },
-        translation_container: {
-            flexDirection: 'column',
-            padding: 10,
-            backgroundColor: 'white',
-            width: '100%',
-            height: 154,
-            borderRadius: 8,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 4,
-            elevation: 5,
-            marginBottom: 10,
-        },
-        translation_label_container: {
-            backgroundColor: 'white',
-        },
-        translation_label: {
-            color: '#606060',
-        },
-        translation_input_container: {
-            justifyContent: 'center',
-        },
-        translation_input: {
-            width: '100%',
-            padding: 10,
-            fontSize: 16,
-            height: 100,
-            textAlignVertical: 'top',
-            backgroundColor: 'white',
-            fontSize: 20,
-            color: '#C91B4F',
-        },
-        recents_container: {
-            flexDirection: 'column',
-            width: '100%',
-            flex: 1,
-            borderRadius: 8,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 4,
-            elevation: 5,
-            backgroundColor: 'white' 
-        },
-        translation_input_result: {
-            color: '#606060',
-            fontWeight: 'semibold',
-        },
-        recents_label_container: {
-            flexDirection: 'row',
-            marginBottom: 10,
-            width: '100%'
-        },
-        recents_label: {
-            color: '#C91B4F',
-        },
-        recent_item: {
-            backgroundColor: '#',
-            padding: 10,
-            marginBottom: 1,
-            borderRadius: 5,
-        },
-        recent_item_row:{
-            flexDirection: 'row',
-            backgroundColor: 'white', 
-            justifyContent:'space-between'
-        },
-        recent_translation_type: {
-            color: '#606060',
-            fontSize: 11
-        },
-        recent_from: {
-            fontSize: 18,
-            fontWeight: 'bold',
-            color: '#000000',
-        },
-        recent_to: {
-            fontSize: 18,
-            fontWeight: 'bold',
-            color: '#C91B4F',
-        },
+      container: {
+        flex: 1,
+        padding: 20,
+        alignItems: 'center',
+        justifyContent: 'center',
+      },
+      toggle_translations_container: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        padding: 20,
+        gap: 15,
+        marginTop: 10
+      },
+      language_container: {
+        backgroundColor: 'white',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 10,
+        width: 120,
+        borderRadius: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
+      },
+      toggle_button_container: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 10,
+        backgroundColor: '#E66089',
+        borderRadius: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
+      },
+      language: {
+        fontSize: 19,
+        fontWeight: 'medium',
+        color: '#606060',
+      },
+      translation_container: {
+        flexDirection: 'column',
+        padding: 10,
+        backgroundColor: 'white',
+        width: '100%',
+        height: 154,
+        borderRadius: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
+        marginBottom: 10,
+      },
+      translation_label_container: {
+        backgroundColor: 'white',
+      },
+      translation_label: {
+        color: '#606060',
+      },
+      translation_input_container: {
+        justifyContent: 'center',
+      },
+      translation_input: {
+        width: '100%',
+        padding: 10,
+        fontSize: 16,
+        height: 100,
+        textAlignVertical: 'top',
+        backgroundColor: 'white',
+        fontSize: 20,
+        color: '#C91B4F',
+      },
+      recents_container: {
+        flexDirection: 'column',
+        width: '100%',
+        flex: 1,
+        borderRadius: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
+        backgroundColor: 'white' 
+      },
+      translation_input_result: {
+        color: '#606060',
+        fontWeight: 'semibold',
+      },
+      recents_label_container: {
+        flexDirection: 'row',
+        marginBottom: 10,
+        width: '100%',
+      },
+      recents_label: {
+        color: '#C91B4F',
+      },
+      recent_item: {
+        backgroundColor: '#FFFFFF',
+        padding: 10,
+        marginBottom: 1,
+        borderRadius: 5,
+        position: 'relative', // For positioning the date
+      },
+      recent_item_row: {
+        flexDirection: 'row',
+        backgroundColor: 'white', 
+        justifyContent: 'space-between'
+      },
+      recent_translation_type: {
+        color: '#606060',
+        fontSize: 11
+      },
+      recent_from: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: '#000000',
+      },
+      recent_to: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: '#C91B4F',
+      },
+
+      recent_date: {
+        position: 'absolute',
+        bottom: 10,
+        right: 10,
+        fontSize: 12,
+        color: '#888',
+      },
     });
-}
+  }
+  
 
 export default TextTranslate;
