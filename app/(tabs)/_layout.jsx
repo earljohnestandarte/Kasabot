@@ -17,6 +17,9 @@ export default function TabLayout() {
           screenOptions={{
             tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
             headerShown: false,
+            tabBarStyle: {
+              backgroundColor: Colors[colorScheme ?? 'light'].TabBarBackground, 
+            },
           }}>
           <Tabs.Screen
             name="text_translate"

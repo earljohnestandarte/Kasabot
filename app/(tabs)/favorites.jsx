@@ -1,14 +1,17 @@
-import { View, Text, StyleSheet, TextInput, Pressable } from 'react-native';
-import { useState, useEffect, useContext } from 'react';
+import { Text, StyleSheet, TextInput, Pressable, useWindowDimensions } from 'react-native';
+import { useState, useEffect, useContext, } from 'react';
 import { ThemeContext } from '@/context/ThemeContext';
 import { ThemedView } from '@/components/ThemedView';
+import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import Animated, { LinearTransition, FadeIn, FadeOut, ZoomIn, ZoomOut, useSharedValue, useAnimatedStyle, withRepeat, withTiming } from 'react-native-reanimated';
 import { recent_translations } from '@/data/data';
+import { Colors } from '@/constants/Colors';
 
 const favorites = () => {
   const { colorScheme, theme } = useContext(ThemeContext);
+  const { width, height } = useWindowDimensions();
 
   const [searchText, setSearchText] = useState('');
   const [filteredResults, setFilteredResults] = useState([]);
@@ -20,7 +23,7 @@ const favorites = () => {
   const [dateRange, setDateRange] = useState('Previous 7 Days');
   const dateRanges = ['Today', 'Previous 7 Days', 'Previous 30 Days', 'This Year', 'All Time'];
 
-  const styles = createStyleSheet(theme, colorScheme);
+  const styles = createStyleSheet(theme, colorScheme, width, height);
 
   const handleSearch = () => {
     const results = favorite_translations.filter(item =>
@@ -112,13 +115,13 @@ const favorites = () => {
   );
 
   return (
-    <ThemedView style={styles.container}>
+    <SafeAreaView style={styles.container}>
 
       <ThemedView style={styles.search_container}>
         <ThemedView style={styles.text_search_container}>
           <TextInput 
             placeholder='Search favorite translations'
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={colorScheme === 'dark' ? '#C0C0C0' : '#A7A7A7'}
             style={styles.text_input}
             value={searchText}
             onChangeText={setSearchText}
@@ -135,7 +138,7 @@ const favorites = () => {
             <MaterialIcons 
               name='keyboard-voice' 
               size={24} 
-              color={'#633B48'} 
+              color={colorScheme === 'dark' ? 'white' : '#633B48'} 
             />
           </ThemedView>
         </Pressable>
@@ -211,133 +214,134 @@ const favorites = () => {
         </ThemedView>
       </ThemedView>
 
-    </ThemedView>
+    </SafeAreaView>
   );
 };
 
 export default favorites;
 
-function createStyleSheet(theme, colorScheme) {
+function createStyleSheet(theme, colorScheme, width, height) {
   return StyleSheet.create({
     container: {
       flex: 1,
-      padding: 20,
+      padding: width * 0.05,
       justifyContent: 'center',
-      backgroundColor: theme.background,
+      backgroundColor: colorScheme === 'dark' ? Colors.dark.background : Colors.light.background,
     },
     search_container: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 12,
+      gap: width * 0.03,
       width: '100%',
-      marginTop: 15,
-      height: 50,
+      height: height * 0.06,
     },
     text_search_container: {
       flex: 1,
       flexDirection: 'row',
-      backgroundColor: 'white',
-      borderRadius: 24,
+      backgroundColor: colorScheme === 'dark' ? Colors.dark.secondaryBackground : 'white',
+      borderRadius: width * 0.08,
       alignItems: 'center',
       justifyContent: 'space-between', 
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
+      shadowOffset: { width: 0, height: height * 0.005 },
       shadowOpacity: 0.3,
-      shadowRadius: 4,
+      shadowRadius: width * 0.02,
       elevation: 5,
-      gap: 6,
+      gap: width * 0.015,
+      marginBottom: width * 0.02,
     },
     text_input: {
-      fontSize: 16,
+      fontSize: width * 0.04,
       color: theme.text,
-      marginLeft: 10,
+      marginLeft: width * 0.025,
       flexShrink: 1,
       maxWidth: '85%', 
     },
     search_button_container: {
       justifyContent: 'center',
-      alignItems: 'center', 
-      width: 35, 
-      height: 35, 
-      borderRadius: 25, 
+      alignItems: 'center',
+      width: width * 0.09,
+      height: width * 0.09,
+      borderRadius: width * 0.07,
       backgroundColor: '#633B48',
-      marginRight: 5
+      marginRight: width * 0.01,
+      marginLeft: width * 0.012,  
+      marginTop: width * 0.012,   
+      marginBottom: width * 0.012, 
+      padding: width * 0.01,
     },
     voice_search_container: {
-      backgroundColor: 'white',
-      borderRadius: 24,
-      padding: 10,
+      backgroundColor: colorScheme === 'dark' ? Colors.dark.secondaryBackground : 'white',
+      borderRadius: width * 0.06,
+      padding: width * 0.025,
       justifyContent: 'center',
       alignItems: 'center',
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
+      shadowOffset: { width: 0, height: height * 0.005 },
       shadowOpacity: 0.3,
-      shadowRadius: 4,
+      shadowRadius: width * 0.02,
       elevation: 5,
     },
     translation_label_container: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginTop: 5,
-      alignItems: 'center'
+      marginTop: height * 0.005,
+      alignItems: 'center',
+      marginBottom: width * 0.02
     },
     translation_label: {
-      fontSize: 13,
-      color: '#A46478'
+      fontSize: width * 0.035,
+      color: '#A46478',
     },
     dropdown_container: {
       flexDirection: 'row',
       backgroundColor: '#D33867',
       justifyContent: 'space-between', 
       alignItems: 'center',
-      borderRadius: 15,
-      width: 150,  
+      borderRadius: width * 0.04,
+      width: width * 0.4,
     },
     dropdown: {
       position: 'absolute',
-      top: 120, 
-      right: 15,  
-      backgroundColor: 'white',
-      width: 150,
-      borderRadius: 5,
+      top: height * 0.15,
+      right: width * 0.04,
+      backgroundColor: colorScheme === 'dark'? Colors.dark.secondaryBackground :'#D33867',
+      width: width * 0.4,
+      borderRadius: width * 0.02,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
+      shadowOffset: { width: 0, height: height * 0.003 },
       shadowOpacity: 0.2,
-      shadowRadius: 3,
+      shadowRadius: width * 0.02,
       elevation: 3,
       zIndex: 10,
     },
     dropdown_item: {
-      padding: 10,
+      padding: width * 0.025,
       borderBottomWidth: 1,
       borderBottomColor: '#ddd',
-      backgroundColor: '#F6F1F1',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.2,
-      shadowRadius: 3,
-      elevation: 3,
+      backgroundColor: colorScheme === 'dark'? '#AF5875' :'#F6F1F1',
     },
     dropdown_text: {
-      color: '#845564',
+      color: colorScheme === 'dark'? 'white' : '#845564',
       fontWeight: 'bold',
+      fontSize: width * 0.035,
     },
     favorites_container: {
       flexDirection: 'column',
       width: '100%',
       flex: 1,
-      borderRadius: 8,
+      borderRadius: width * 0.02,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
+      shadowOffset: { width: 0, height: height * 0.005 },
       shadowOpacity: 0.3,
-      shadowRadius: 4,
+      shadowRadius: width * 0.02,
       elevation: 5,
-      backgroundColor: 'white',
+      backgroundColor: colorScheme === 'dark' ? Colors.dark.secondaryBackground : 'white',
       overflow: 'hidden', 
-    },    
+    },
     translation_list_container: {
       flex: 1,
-      marginTop: 5,
+      marginTop: height * 0.005,
     },
     item_separator: {
       backgroundColor: '#A7A7A7',
@@ -345,33 +349,34 @@ function createStyleSheet(theme, colorScheme) {
       height: 1,
     },
     translation_item: {
-      backgroundColor: 'white',
-      padding: 10,
+      backgroundColor: colorScheme === 'dark' ? Colors.dark.secondaryBackground : 'white',
+      padding: width * 0.025,
     },
     translation_row: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      backgroundColor: 'white'
+      backgroundColor: colorScheme === 'dark' ? Colors.dark.secondaryBackground : 'white',
     },
     translation_type: {
-      color: '#606060',
-      fontSize: 11,
+      color: colorScheme === 'dark' ? '#C0C0C0' : '#A7A7A7',
+      fontSize: width * 0.03,
     },
     translation_from: {
-      fontSize: 18,
+      fontSize: width * 0.045,
       fontWeight: 'bold',
-      color: '#000000',
+      backgroundColor: colorScheme === 'dark' ? Colors.dark.secondaryBackground : 'white',
+      color: colorScheme === 'dark' ? Colors.dark.text : Colors.light.text,
     },
     translation_to: {
-      fontSize: 18,
+      fontSize: width * 0.045,
       fontWeight: 'bold',
       color: '#C91B4F',
     },
     translation_date: {
       position: 'absolute',
-      bottom: 10,
-      right: 10,
-      fontSize: 12,
+      bottom: width * 0.02,
+      right: width * 0.02,
+      fontSize: width * 0.03,
       color: '#888', 
     },
     voicePopup: {
@@ -379,58 +384,52 @@ function createStyleSheet(theme, colorScheme) {
       top: '10%',
       left: '5%',
       right: '5%',
-      width: '100%',
-      height: 218,
+      height: height * 0.27,
       backgroundColor: '#633B48',
       borderWidth: 1,
       borderColor: '#633B48',
-      borderRadius: 7,
-      borderRadius: 12,
-      padding: 20,
+      borderRadius: width * 0.03,
+      padding: width * 0.05,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
+      shadowOffset: { width: 0, height: height * 0.003 },
       shadowOpacity: 0.25,
-      shadowRadius: 14,
+      shadowRadius: width * 0.04,
       elevation: 5,
       zIndex: 999,
       alignItems: 'center',
     },
-    
     voicePopupTitle: {
-      fontSize: 18,
+      fontSize: width * 0.05,
       fontWeight: '600',
       color: '#F7DFDF',
-      marginBottom: 10,
+      marginBottom: width * 0.025,
     },
-    
     listeningText: {
-      fontSize: 16,
+      fontSize: width * 0.04,
       fontWeight: '500',
       color: '#A7A7A7',
-      marginTop: 10,
+      marginTop: width * 0.025,
     },
-    
     micWrapper: {
-      width: 60,
-      height: 60,
+      width: width * 0.15,
+      height: width * 0.15,
       backgroundColor: 'white',
-      borderRadius: 30,
+      borderRadius: width * 0.075,
       justifyContent: 'center',
       alignItems: 'center',
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 1 },
+      shadowOffset: { width: 0, height: height * 0.002 },
       shadowOpacity: 0.25,
-      shadowRadius: 4,
+      shadowRadius: width * 0.02,
       elevation: 5,
-      marginTop: 20,
+      marginTop: width * 0.05,
     },
-    
     closeButton: {
       position: 'absolute',
-      top: 10,
-      right: 10,
-      width: 30,
-      height: 30,
+      top: width * 0.025,
+      right: width * 0.025,
+      width: width * 0.08,
+      height: width * 0.08,
       justifyContent: 'center',
       alignItems: 'center',
     },
