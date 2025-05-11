@@ -33,17 +33,19 @@ export default function RootLayout() {
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 
+            <Stack.Screen name="auth" options={{ headerShown: false }} />
+
             <Stack.Screen name="+not-found" />
 
             <Stack.Screen 
-              name="quiz" 
+              name="ai/quiz" 
               options={{
                 headerShown: false,
                 title: 'Kasabot Quiz', 
               }} 
             />
             <Stack.Screen 
-              name="chatbot" 
+              name="ai/chatbot" 
               options={{
                 headerShown: false,
                 title: 'Kasabot Chatbot',

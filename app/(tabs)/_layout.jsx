@@ -36,7 +36,7 @@ export default function TabLayout() {
             }}
           />
           <Tabs.Screen
-            name="index"
+            name="home"
             options={{
               title: 'Kasabot',
               tabBarIcon: ({ color }) => <MaterialCommunityIcons name="robot" size={28} color={color} />,

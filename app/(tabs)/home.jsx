@@ -5,7 +5,7 @@ import { ThemedView } from '@/components/ThemedView';
 import { ThemeContext } from "@/context/ThemeContext";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useRouter } from 'expo-router';
+import { useRouter, Link } from 'expo-router';
 
 export default function HomeScreen() {
   const { colorScheme, setColorScheme, theme } = useContext(ThemeContext);
@@ -37,7 +37,7 @@ export default function HomeScreen() {
         </Animated.View>
 
         <ThemedView style={styles.card_container}>
-          <Pressable onPress={() => router.push('/quiz')}>
+          <Pressable onPress={() => router.push('/ai/quiz')}>
             <ThemedView style={styles.card}>
               <ThemedView style={styles.frame_container}>
                 <ThemedView style={styles.image_container}>
@@ -50,7 +50,7 @@ export default function HomeScreen() {
             </ThemedView>
           </Pressable>
 
-          <Pressable onPress={() => router.push('/chatbot')}>
+          <Pressable onPress={() => router.push('/ai/chatbot')}>
             <ThemedView style={styles.card}>
               <ThemedView style={styles.frame_container}>
                 <ThemedView style={styles.image_container}>
