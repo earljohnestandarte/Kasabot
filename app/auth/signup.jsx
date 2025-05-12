@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Google from 'expo-auth-session/providers/google';
-import { signInWithCredential, GoogleAuthProvider } from 'firebase/auth';
+import { signInWithCredential, GoogleAuthProvider, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth } from '@/firebaseConfig';
 import { ThemeContext } from '@/context/ThemeContext';
 import { Colors } from '@/constants/Colors';
@@ -41,14 +41,37 @@ export default function SignUpScreen() {
     }
   }, [response]);
 
-  const handleSignUp = () => {
-    if (password !== confirmPassword) {
-      alert("Passwords do not match");
-      return;
+  const handleSignUp = async () => {
+  if (!username || !email || !password || !confirmPassword) {
+    alert('Please fill in all fields');
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    alert('Passwords do not match');
+    return;
+  }
+
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(userCredential.user, {
+      displayName: username,
+    });
+
+    alert('Account created!');
+    router.push('/home');
+  } catch (error) {
+    if (error.code === 'auth/email-already-in-use') {
+      alert('Email already in use');
+    } else if (error.code === 'auth/invalid-email') {
+      alert('Invalid email');
+    } else if (error.code === 'auth/weak-password') {
+      alert('Password should be at least 6 characters');
+    } else {
+      alert(error.message);
     }
-    // TODO: Firebase email/password sign-up here
-    console.log({ username, email, password });
-  };
+  }
+};
 
   return (
     <SafeAreaView style={styles.container}>
