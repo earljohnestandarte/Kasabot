@@ -1,20 +1,25 @@
 import React, { useContext, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Keyboard,
+  TouchableWithoutFeedback,
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
   useWindowDimensions,
+  Image
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import * as Google from 'expo-auth-session/providers/google';
-import { signInWithCredential, GoogleAuthProvider, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { auth } from '@/firebaseConfig';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { auth } from '@/services/firebaseConfig';
 import { ThemeContext } from '@/context/ThemeContext';
 import { Colors } from '@/constants/Colors';
+
 
 export default function SignUpScreen() {
   const { colorScheme } = useContext(ThemeContext);
@@ -27,51 +32,35 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    clientId: 'YOUR_GOOGLE_CLIENT_ID',
-  });
-
-  React.useEffect(() => {
-    if (response?.type === 'success') {
-      const { id_token } = response.params;
-      const credential = GoogleAuthProvider.credential(id_token);
-      signInWithCredential(auth, credential)
-        .then(() => router.push('/home'))
-        .catch(error => alert(error.message));
-    }
-  }, [response]);
-
   const handleSignUp = async () => {
-  if (!username || !email || !password || !confirmPassword) {
-    alert('Please fill in all fields');
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    alert('Passwords do not match');
-    return;
-  }
-
-  try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(userCredential.user, {
-      displayName: username,
-    });
-
-    alert('Account created!');
-    router.push('/home');
-  } catch (error) {
-    if (error.code === 'auth/email-already-in-use') {
-      alert('Email already in use');
-    } else if (error.code === 'auth/invalid-email') {
-      alert('Invalid email');
-    } else if (error.code === 'auth/weak-password') {
-      alert('Password should be at least 6 characters');
-    } else {
-      alert(error.message);
+    if (!username || !email || !password || !confirmPassword) {
+      alert('Please fill in all fields');
+      return;
     }
-  }
-};
+
+    if (password !== confirmPassword) {
+      alert('Passwords do not match');
+      return;
+    }
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCredential.user, { displayName: username });
+
+      alert('Account created!');
+      router.push('/home');
+    } catch (error) {
+      if (error.code === 'auth/email-already-in-use') {
+        alert('Email already in use');
+      } else if (error.code === 'auth/invalid-email') {
+        alert('Invalid email');
+      } else if (error.code === 'auth/weak-password') {
+        alert('Password should be at least 6 characters');
+      } else {
+        alert(error.message);
+      }
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -82,13 +71,19 @@ export default function SignUpScreen() {
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-            <View style={styles.centeredContent}>
-              <View style={styles.overlay}>
-                <View style={styles.welcomeContainer}>
-                  <Text style={styles.hello}>Create Account</Text>
-                  <Text style={styles.welcome}>Sign up to get started</Text>
+            <View style={styles.centeredWrapper}>
+              <View style={styles.innerContainer}>
+                <View style={styles.headerContainer}>
+                  <Image
+                    source={require('@/assets/images/kasabot-head.png')}
+                    style={styles.headerImage}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.title}>Welcome Onboard!</Text>
+                  <Text style={styles.subtitle}>Create an account to save your progress and continue learning.</Text>
                 </View>
-                <View style={styles.loginCard}>
+
+                <View style={styles.formCard}>
                   <TextInput
                     placeholder="Username"
                     value={username}
@@ -120,15 +115,12 @@ export default function SignUpScreen() {
                     placeholderTextColor={colorScheme === 'dark' ? '#aaa' : '#888'}
                     style={styles.input}
                   />
-                  <TouchableOpacity style={styles.loginButton} onPress={handleSignUp}>
-                    <Text style={styles.loginText}>Sign Up</Text>
+                  <TouchableOpacity style={styles.signUpButton} onPress={handleSignUp}>
+                    <Text style={styles.signUpButtonText}>Sign Up</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.googleButton} onPress={() => promptAsync()}>
-                    <Text style={styles.googleText}>Sign up with Google</Text>
-                  </TouchableOpacity>
-                  <Text style={styles.signupText}>
+                  <Text style={styles.footerText}>
                     Already have an account?{' '}
-                    <Text style={styles.signupLink} onPress={() => router.push('/login')}>
+                    <Text style={styles.linkText} onPress={() => router.push('/auth/login')}>
                       Log In
                     </Text>
                   </Text>
@@ -143,37 +135,57 @@ export default function SignUpScreen() {
 }
 
 function createStyles(width, height, colorScheme) {
+  const shadowStyle = {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 5, // Android
+};
+
   return StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: colorScheme === 'dark' ? Colors.dark.background : Colors.light.background,
     },
-    centeredContent: {
+    centeredWrapper: {
       flexGrow: 1,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    overlay: {
+    innerContainer: {
       flex: 1,
       padding: width * 0.05,
       width: '100%',
+      paddingHorizontal: width * 0.05,
     },
-    welcomeContainer: {
+    headerContainer: {
+      alignItems: 'center',
       marginBottom: width * 0.05,
     },
-    hello: {
+    headerImage: {
+      width: width * 0.8,
+      height: width * 0.4,
+      marginBottom: 10,
+    },
+    title: {
       fontSize: width * 0.08,
       fontWeight: 'bold',
       color: colorScheme === 'dark' ? '#fff' : '#ec4f8d',
     },
-    welcome: {
-      fontSize: width * 0.05,
+    subtitle: {
+      fontSize: width * 0.04,
+      fontWeight: '400',
+      textAlign: 'center',
       color: colorScheme === 'dark' ? '#fff' : '#ec4f8d',
     },
-    loginCard: {
+    formCard: {
       backgroundColor: colorScheme === 'dark' ? Colors.dark.secondaryBackground : 'white',
       borderRadius: 30,
       padding: width * 0.06,
+      alignSelf: 'center',
+      width: '100%',
+      ...shadowStyle
     },
     input: {
       borderRadius: 10,
@@ -183,36 +195,26 @@ function createStyles(width, height, colorScheme) {
       color: colorScheme === 'dark' ? 'white' : 'black',
       borderWidth: 1,
       borderColor: colorScheme === 'dark' ? '#a7a7a7' : '#e2e2e9',
+      ...shadowStyle
     },
-    loginButton: {
+    signUpButton: {
       backgroundColor: '#ec4f8d',
       borderRadius: 10,
       paddingVertical: width * 0.04,
       alignItems: 'center',
       marginBottom: 10,
+      ...shadowStyle
     },
-    loginText: {
+    signUpButtonText: {
       color: '#fff',
       fontWeight: 'bold',
       fontSize: width * 0.04,
     },
-    googleButton: {
-      backgroundColor: '#4285F4',
-      borderRadius: 10,
-      paddingVertical: width * 0.04,
-      alignItems: 'center',
-      marginBottom: 20,
-    },
-    googleText: {
-      color: 'white',
-      fontWeight: 'bold',
-      fontSize: width * 0.04,
-    },
-    signupText: {
+    footerText: {
       textAlign: 'center',
       color: '#999',
     },
-    signupLink: {
+    linkText: {
       color: '#ec4f8d',
       fontWeight: 'bold',
     },

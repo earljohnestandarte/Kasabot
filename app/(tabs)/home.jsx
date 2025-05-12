@@ -3,6 +3,7 @@ import { useContext, useEffect, useRef } from 'react';
 import { Colors } from '@/constants/Colors';
 import { ThemedView } from '@/components/ThemedView';
 import { ThemeContext } from "@/context/ThemeContext";
+import { auth } from '@/services/firebaseConfig';
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useRouter, Link } from 'expo-router';
@@ -11,6 +12,9 @@ export default function HomeScreen() {
   const { colorScheme, setColorScheme, theme } = useContext(ThemeContext);
   const { width, height } = useWindowDimensions();
   const styles = createStyleSheet(theme, colorScheme, width, height);
+  const user = auth.currentUser;
+  const displayName = user?.displayName || 'there';
+
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const router = useRouter();
@@ -33,7 +37,7 @@ export default function HomeScreen() {
         
 
         <Animated.View style={[styles.message_container, { opacity: fadeAnim }]}>
-          <Text style={styles.message}>Hi Earl, how can I help you?</Text>
+          <Text style={styles.message}>Hi {displayName}, how can I help you?</Text>
         </Animated.View>
 
         <ThemedView style={styles.card_container}>

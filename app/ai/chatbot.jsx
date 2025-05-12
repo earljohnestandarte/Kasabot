@@ -3,14 +3,18 @@ import { Colors } from '@/constants/Colors';
 import { ThemeContext } from '@/context/ThemeContext';
 import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useState, useContext } from 'react';
+import { auth } from '@/services/firebaseConfig';
 import axios from 'axios';
 import Markdown from 'react-native-markdown-display';
 import Octicons from '@expo/vector-icons/Octicons';
 
 const Chatbot = () => {
+  const user = auth.currentUser;
+  const displayName = user?.displayName || 'there';
+
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([
-    { text: 'Hi, how can I assist you today?', fromBot: true },
+    { text: `Hi ${displayName}, how can I assist you today?`, fromBot: true },
   ]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [typing, setTyping] = useState(false); 
