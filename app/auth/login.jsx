@@ -34,7 +34,6 @@ export default function LoginScreen() {
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
-    alert('Logged in succesfully!')
     router.push('/home');
   } catch (error) {
     if (error.code === 'auth/invalid-email') {

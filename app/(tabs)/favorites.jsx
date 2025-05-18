@@ -6,7 +6,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import Animated, { LinearTransition, FadeIn, FadeOut, ZoomIn, ZoomOut, useSharedValue, useAnimatedStyle, withRepeat, withTiming } from 'react-native-reanimated';
-import { recent_translations } from '@/data/data';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db, auth } from '@/services/firebaseConfig'; // ensure your Firebase config is properly imported
+import { onAuthStateChanged } from "firebase/auth";
 import { Colors } from '@/constants/Colors';
 
 const favorites = () => {
@@ -17,6 +19,7 @@ const favorites = () => {
   const [filteredResults, setFilteredResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isVoiceSearchPopupVisible, setVoiceSearchPopupVisible] = useState(false);
+  const [favoriteTranslations, setFavoriteTranslations] = useState([]);
 
 
   const [isDropdownVisible, setDropdownVisible] = useState(false);
@@ -25,8 +28,74 @@ const favorites = () => {
 
   const styles = createStyleSheet(theme, colorScheme, width, height);
 
+  const user = auth.currentUser;
+
+  const fetchFavoriteTranslations = async (user) => {
+    try {
+      const userId = user.uid;
+      console.log("User ID:", userId);
+
+      const q = query(
+        collection(db, "users", userId, "translations"),
+        where('isFavorite', '==', true)
+      );
+
+      const querySnapshot = await getDocs(q);
+
+      const favoritesArray = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        favoritesArray.push({
+          id: doc.id,
+          ...data,
+          date: data.date && data.date.toDate ? data.date.toDate() : new Date(0),
+        });
+      });
+
+      console.log("Translations fetched:", favoritesArray);
+      setFavoriteTranslations(favoritesArray);             
+    } catch (error) {
+      console.error('Error fetching favorite translations:', error);
+    }
+  };
+
+
+  useEffect(() => {
+    if (searchText.trim() === '') {
+      setIsSearching(false);
+      setFilteredResults([]);
+    } else {
+      handleSearch();
+    }
+  }, [searchText]);
+
+  useEffect(() => {
+    setIsSearching(false);
+    setFilteredResults([]);
+  }, [dateRange]);
+
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        console.log("User is logged in, fetching favorites...");
+        fetchFavoriteTranslations(user);
+      } else {
+        console.log("No user is logged in.");
+      }
+    });
+
+    return unsubscribe;
+  }, []);
+
+
   const handleSearch = () => {
-    const results = favorite_translations.filter(item =>
+    if (searchText.trim() === '') {
+      setIsSearching(false);
+      setFilteredResults([]);
+      return;
+    }
+    const results = favoriteTranslations.filter(item =>
       item.from.toLowerCase().includes(searchText.toLowerCase()) ||
       item.to.toLowerCase().includes(searchText.toLowerCase())
     );
@@ -34,45 +103,45 @@ const favorites = () => {
     setIsSearching(true);
   };
   
-  const filterByDateRange = (range) => {
+  const filterByDateRange = (range, translations) => {
     const currentDate = new Date();
-    let filteredTranslations = recent_translations.filter(item => item.isFavorite);
+    let filtered = translations;
 
     switch (range) {
       case 'Today':
-        filteredTranslations = filteredTranslations.filter(item => {
+        filtered = filtered.filter(item => {
           const translationDate = new Date(item.date);
           return translationDate.toDateString() === currentDate.toDateString();
         });
         break;
       case 'Previous 7 Days':
-        filteredTranslations = filteredTranslations.filter(item => {
+        filtered = filtered.filter(item => {
           const translationDate = new Date(item.date);
           const diffTime = Math.abs(currentDate - translationDate);
-          return diffTime <= (7 * 24 * 60 * 60 * 1000); 
+          return diffTime <= (7 * 24 * 60 * 60 * 1000);
         });
         break;
       case 'Previous 30 Days':
-        filteredTranslations = filteredTranslations.filter(item => {
+        filtered = filtered.filter(item => {
           const translationDate = new Date(item.date);
           const diffTime = Math.abs(currentDate - translationDate);
-          return diffTime <= (30 * 24 * 60 * 60 * 1000); 
+          return diffTime <= (30 * 24 * 60 * 60 * 1000);
         });
         break;
       case 'This Year':
-        filteredTranslations = filteredTranslations.filter(item => {
+        filtered = filtered.filter(item => {
           const translationDate = new Date(item.date);
           return translationDate.getFullYear() === currentDate.getFullYear();
         });
         break;
       case 'All Time':
-        break;
       default:
         break;
     }
 
-    return filteredTranslations;
+    return filtered;
   };
+
   useEffect(() => {
     if (searchText.trim() === '') {
       setIsSearching(false);
@@ -95,8 +164,10 @@ const favorites = () => {
   }));
 
 
-  // Get the filtered favorite translations based on the selected date range
-  const favorite_translations = filterByDateRange(dateRange);
+  const favorite_translations = isSearching
+    ? filteredResults
+    : filterByDateRange(dateRange, favoriteTranslations);
+
 
   const renderItem = ({ item }) => (
     <ThemedView style={styles.translation_item}>

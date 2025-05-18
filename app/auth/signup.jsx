@@ -1,21 +1,9 @@
 import React, { useContext, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Keyboard,
-  TouchableWithoutFeedback,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  useWindowDimensions,
-  Image
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Keyboard, TouchableWithoutFeedback, View, Text, TextInput, TouchableOpacity, StyleSheet, useWindowDimensions, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { getFirestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth } from '@/services/firebaseConfig';
 import { ThemeContext } from '@/context/ThemeContext';
 import { Colors } from '@/constants/Colors';
@@ -32,6 +20,9 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  const db = getFirestore();
+
+
   const handleSignUp = async () => {
     if (!username || !email || !password || !confirmPassword) {
       alert('Please fill in all fields');
@@ -47,6 +38,13 @@ export default function SignUpScreen() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName: username });
 
+      // Create user document in Firestore
+      await setDoc(doc(db, 'users', userCredential.user.uid), {
+        username: username,
+        email: email,
+        createdAt: serverTimestamp(),
+      });
+
       alert('Account created!');
       router.push('/home');
     } catch (error) {
@@ -61,6 +59,7 @@ export default function SignUpScreen() {
       }
     }
   };
+
 
   return (
     <SafeAreaView style={styles.container}>

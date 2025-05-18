@@ -21,25 +21,18 @@ export default function TabLayout() {
               backgroundColor: Colors[colorScheme ?? 'light'].TabBarBackground, 
             },
           }}>
+            <Tabs.Screen
+            name="home"
+            options={{
+              title: 'Kasabot',
+              tabBarIcon: ({ color }) => <MaterialCommunityIcons name="robot" size={28} color={color} />,
+            }}
+          />
           <Tabs.Screen
             name="text_translate"
             options={{
               title: 'Translate',
               tabBarIcon: ({ color }) => <MaterialIcons name="translate" size={28} color={color} />,
-            }}
-          />
-          <Tabs.Screen
-            name="voice_translate"
-            options={{
-              title: 'Voice',
-              tabBarIcon: ({ color }) => <MaterialIcons name="keyboard-voice" size={28} color={color} />,
-            }}
-          />
-          <Tabs.Screen
-            name="home"
-            options={{
-              title: 'Kasabot',
-              tabBarIcon: ({ color }) => <MaterialCommunityIcons name="robot" size={28} color={color} />,
             }}
           />
           <Tabs.Screen
