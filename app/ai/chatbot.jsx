@@ -28,48 +28,48 @@ const Chatbot = () => {
       const userMessage = { text: message, fromBot: false };
       setMessages(prev => [...prev, userMessage]);
       setMessage('');
-
       setTyping(true);
 
-      const options = {
-        method: 'POST',
-        url: 'https://chatgpt4o-ai-chatbot.p.rapidapi.com/chat2.php',
-        headers: {
-          'x-rapidapi-key': '3846a208a3msh8334235eeeff940p18a750jsn34521cdc36f4',
-          'x-rapidapi-host': 'chatgpt4o-ai-chatbot.p.rapidapi.com',
-          'Content-Type': 'application/json',
-        },
-        data: {
-          messages: [
-            {
-              role: 'user',
-              content: message,
-            },
-          ],
-        },
-      };
-
       try {
-        const response = await axios.request(options);
-        const botReply = response.data.response || 'Sorry, no response received.';
+        const options = {
+          method: 'POST',
+          url: 'https://chat-gpt26.p.rapidapi.com/',
+          headers: {
+            'x-rapidapi-key': '098ffecb50msh3eb7f99ae737c06p115002jsnf3c64043bce3',
+            'x-rapidapi-host': 'chat-gpt26.p.rapidapi.com',
+            'Content-Type': 'application/json',
+          },
+          data: {
+            model: 'GPT-4.1-Mini',
+            messages: [
+              { role: 'user', content: message }
+            ],
+          },
+        };
 
-        setTimeout(() => {
-          setTyping(false);
-          setMessages(prev => [
-            ...prev,
-            { text: botReply, fromBot: true }, 
-          ]);
-        }, 2000); 
+        const response = await axios.request(options);
+        const botReply = response.data.choices?.[0]?.message?.content?.trim() || 'Sorry, no response received.';
+
+        // Simulate typing delay
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        setMessages(prev => [
+          ...prev,
+          { text: botReply, fromBot: true },
+        ]);
       } catch (error) {
-        console.error('API Error:', error?.response?.data || error.message);
+        console.error('API Error:', error.response?.data || error.message);
         setMessages(prev => [
           ...prev,
           { text: 'Error getting response from AI.', fromBot: true },
         ]);
-        setTyping(false); 
+      } finally {
+        setTyping(false);
       }
     }
   };
+
+
 
   const markdownStyles = {
     body: {
@@ -106,15 +106,7 @@ const Chatbot = () => {
             <View key={index} style={styles.botMessageWrapper}>
               <Image source={require('@/assets/images/kasabot-head.png')} style={styles.botAvatar} />
               <View style={[styles.message, styles.botMessage]}>
-                {typing && index === messages.length - 1 ? (
-                  <Text style={[styles.messageText, styles.botMessageText]}>
-                    Typing...
-                  </Text>
-                ) : (
-                  <Markdown style={markdownStyles}>
-                    {msg.text}
-                  </Markdown>
-                )}
+                <Markdown style={markdownStyles}>{msg.text}</Markdown>
               </View>
             </View>
           ) : (
@@ -125,6 +117,18 @@ const Chatbot = () => {
             </View>
           )
         ))}
+
+        {typing && (
+          <View style={styles.botMessageWrapper}>
+            <Image source={require('@/assets/images/kasabot-head.png')} style={styles.botAvatar} />
+            <View style={[styles.message, styles.botMessage]}>
+              <Text style={[styles.messageText, styles.botMessageText]}>
+                Typing...
+              </Text>
+            </View>
+          </View>
+        )}
+
       </ScrollView>
 
       <View style={styles.inputContainer}>

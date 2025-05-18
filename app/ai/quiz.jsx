@@ -7,6 +7,7 @@ import {
   Image,
   useWindowDimensions,
   PixelRatio,
+  ActivityIndicator
 } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { ThemeContext } from '@/context/ThemeContext';
@@ -26,8 +27,11 @@ const Quiz = () => {
   const [choices, setChoices] = useState([]);
   const [conversationHistory, setConversationHistory] = useState([]);
   const [answerFeedback, setAnswerFeedback] = useState('');
+  const [loading, setLoading] = useState(false);
+
 
   const styles = createStyleSheet(theme, colorScheme, width, height);
+
 
   const markdownStyles = {
     body: {
@@ -40,64 +44,86 @@ const Quiz = () => {
     em: { fontStyle: 'italic' },
   };
 
-  const fetchQuestion = async () => {
-    try {
-      const initialPrompt = 'Ask only one question in a question form about a random word in English to translate into Bisaya and vice-versa. The choices should be in bullet forms of four and no indexes.';
 
-      const response = await axios.post('https://chatgpt4o-ai-chatbot.p.rapidapi.com/chat2.php', {
-        messages: [{ role: 'user', content: initialPrompt }],
-      }, {
+  const fetchQuestion = async () => {
+    setLoading(true);
+    try {
+      const prompt =
+        'Ask only one multiple-choice quiz question about translating a random English word into Bisaya or vice versa. Provide four answer choices in bullet points (no numbers), and do not include any explanation.';
+
+      const options = {
+        method: 'POST',
+        url: 'https://chat-gpt26.p.rapidapi.com/',
         headers: {
-          'x-rapidapi-key': '3846a208a3msh8334235eeeff940p18a750jsn34521cdc36f4',
-          'x-rapidapi-host': 'chatgpt4o-ai-chatbot.p.rapidapi.com',
+          'x-rapidapi-key': '098ffecb50msh3eb7f99ae737c06p115002jsnf3c64043bce3',
+          'x-rapidapi-host': 'chat-gpt26.p.rapidapi.com',
           'Content-Type': 'application/json',
         },
-      });
+        data: {
+          model: 'GPT-4.1-Mini',
+          messages: [
+            { role: 'system', content: 'You are a helpful quiz bot.' },
+            { role: 'user', content: prompt },
+          ],
+        },
+      };
 
-      const botReply = response.data.response;
+      const response = await axios.request(options);
+      const botReply = response.data.choices?.[0]?.message?.content?.trim() || 'No question received.';
+
+      // Parsing question and choices from the bot reply
       const lines = botReply.split('\n').filter(Boolean);
-      const questionText = lines[0];
-      const extractedChoices = lines.slice(1).map(line => line.replace(/^- /, '').trim());
+      const questionText = lines[0] || '';
+      const extractedChoices = lines.slice(1).map(line => line.replace(/^[-*]\s*/, '').trim());
 
       setQuestion(questionText);
       setChoices(extractedChoices);
       setConversationHistory([
-        { role: 'user', content: initialPrompt },
-        { role: 'bot', content: botReply },
+        { role: 'user', content: prompt },
+        { role: 'assistant', content: botReply },
       ]);
     } catch (error) {
-      console.error('API Error:', error);
+      console.error('API Error:', error.response?.data || error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleChoiceSelection = async (choice) => {
-    try {
-      const updatedHistory = [
-        ...conversationHistory,
-        {
-          role: 'user',
-          content: `The user selected: "${choice}". Respond with only "Correct" if the answer is correct or "Incorrect" if it is not. No explanation needed.`,
-        },
-      ];
 
-      const response = await axios.post('https://chatgpt4o-ai-chatbot.p.rapidapi.com/chat2.php', {
-        messages: updatedHistory,
-      }, {
+    const handleChoiceSelection = async (choice) => {
+    try {
+      const prompt = `The user selected: "${choice}". Respond only with "Correct" if it is the correct answer, or "Incorrect" if not. No explanation needed.\n\n${conversationHistory
+        .map(entry => `${entry.role === 'user' ? 'User' : 'Assistant'}: ${entry.content}`)
+        .join('\n')}`;
+
+      const options = {
+        method: 'POST',
+        url: 'https://chat-gpt26.p.rapidapi.com/',
         headers: {
-          'x-rapidapi-key': '3846a208a3msh8334235eeeff940p18a750jsn34521cdc36f4',
-          'x-rapidapi-host': 'chatgpt4o-ai-chatbot.p.rapidapi.com',
+          'x-rapidapi-key': '098ffecb50msh3eb7f99ae737c06p115002jsnf3c64043bce3',
+          'x-rapidapi-host': 'chat-gpt26.p.rapidapi.com',
           'Content-Type': 'application/json',
         },
-      });
+        data: {
+          model: 'GPT-4.1-Mini',
+          messages: [
+            { role: 'system', content: 'You are a quiz assistant.' },
+            { role: 'user', content: prompt },
+          ],
+        },
+      };
 
-      const botReply = response.data.response.trim();
+      const response = await axios.request(options);
+      const botReply = response.data.choices?.[0]?.message?.content?.trim() || 'No feedback received.';
+
       setAnswerFeedback(botReply);
       setConversationHistory([
-        ...updatedHistory,
-        { role: 'bot', content: botReply },
+        ...conversationHistory,
+        { role: 'user', content: `The user selected: "${choice}".` },
+        { role: 'assistant', content: botReply },
       ]);
     } catch (error) {
-      console.error('API Error:', error);
+      console.error('API Error:', error.response?.data || error.message);
     }
   };
 
@@ -105,7 +131,7 @@ const Quiz = () => {
     fetchQuestion();
   }, []);
 
-  return (
+  return ( 
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <ScrollView
         style={styles.quizContainer}
@@ -123,25 +149,34 @@ const Quiz = () => {
           </Pressable>
         </View>
 
-        <View style={styles.botMessageWrapper}>
-          <Image source={require('@/assets/images/kasabot-head.png')} style={styles.botAvatar} />
-          <View style={[styles.message, styles.botMessage]}>
-            <Markdown style={markdownStyles}>{question}</Markdown>
+        {loading ? (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: height * 0.2 }}>
+            <ActivityIndicator size="large" color="#D13464" />
+            <Text style={{ marginTop: 10, color: theme.text }}>Loading question...</Text>
           </View>
-        </View>
+        ) : (
+          <>
+            <View style={styles.botMessageWrapper}>
+              <Image source={require('@/assets/images/kasabot-head.png')} style={styles.botAvatar} />
+              <View style={[styles.message, styles.botMessage]}>
+                <Markdown style={markdownStyles}>{question}</Markdown>
+              </View>
+            </View>
 
-        <View style={styles.answersContainer}>
-          <Text style={styles.choicesLabel}>Choose the correct answer:</Text>
-          <View style={styles.choicesContainer}>
-            {choices.map((choice, index) => (
-              <Pressable key={index} onPress={() => handleChoiceSelection(choice)}>
-                <View style={styles.choiceContainer}>
-                  <Text style={styles.choice}>{choice}</Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        </View>
+            <View style={styles.answersContainer}>
+              <Text style={styles.choicesLabel}>Choose the correct answer:</Text>
+              <View style={styles.choicesContainer}>
+                {choices.map((choice, index) => (
+                  <Pressable key={index} onPress={() => handleChoiceSelection(choice)}>
+                    <View style={styles.choiceContainer}>
+                      <Text style={styles.choice}>{choice}</Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          </>
+        )}
 
         {answerFeedback && (
           <View

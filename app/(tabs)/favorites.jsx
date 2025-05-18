@@ -1,4 +1,4 @@
-import { Text, StyleSheet, TextInput, Pressable, useWindowDimensions } from 'react-native';
+import { Text, StyleSheet, TextInput, Pressable, useWindowDimensions, ActivityIndicator, View } from 'react-native';
 import { useState, useEffect, useContext, } from 'react';
 import { ThemeContext } from '@/context/ThemeContext';
 import { ThemedView } from '@/components/ThemedView';
@@ -20,6 +20,7 @@ const favorites = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [isVoiceSearchPopupVisible, setVoiceSearchPopupVisible] = useState(false);
   const [favoriteTranslations, setFavoriteTranslations] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
 
   const [isDropdownVisible, setDropdownVisible] = useState(false);
@@ -32,8 +33,8 @@ const favorites = () => {
 
   const fetchFavoriteTranslations = async (user) => {
     try {
+      setIsLoading(true); 
       const userId = user.uid;
-      console.log("User ID:", userId);
 
       const q = query(
         collection(db, "users", userId, "translations"),
@@ -52,10 +53,11 @@ const favorites = () => {
         });
       });
 
-      console.log("Translations fetched:", favoritesArray);
       setFavoriteTranslations(favoritesArray);             
     } catch (error) {
       console.error('Error fetching favorite translations:', error);
+    } finally {
+      setIsLoading(false)
     }
   };
 
@@ -78,7 +80,6 @@ const favorites = () => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        console.log("User is logged in, fetching favorites...");
         fetchFavoriteTranslations(user);
       } else {
         console.log("No user is logged in.");
@@ -271,17 +272,23 @@ const favorites = () => {
 
       <ThemedView style={styles.translation_list_container}>
         <ThemedView style={styles.favorites_container}>
-        <Animated.FlatList
-          data={isSearching ? filteredResults : favorite_translations}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ flexGrow: 1 }}
-          itemLayoutAnimation={LinearTransition}
-          keyboardDismissMode="on-drag"
-          ItemSeparatorComponent={() => (
-            <ThemedView style={styles.item_separator} />
+          {isLoading ? (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <ActivityIndicator size="large" color="#D33867" />
+            </View>
+          ) : (
+            <Animated.FlatList
+              data={isSearching ? filteredResults : favorite_translations}
+              renderItem={renderItem}
+              keyExtractor={(item) => item.id.toString()}
+              contentContainerStyle={{ flexGrow: 1 }}
+              itemLayoutAnimation={LinearTransition}
+              keyboardDismissMode="on-drag"
+              ItemSeparatorComponent={() => (
+                <ThemedView style={styles.item_separator} />
+              )}
+            />
           )}
-        />
         </ThemedView>
       </ThemedView>
 
