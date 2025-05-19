@@ -1,109 +1,182 @@
-import { StyleSheet, Image, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  Alert,
+} from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import { auth } from '@/services/firebaseConfig';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { useNavigation } from '@react-navigation/native'; // assuming React Navigation
 
-import { Collapsible } from '@/components/Collapsible';
-import { ExternalLink } from '@/components/ExternalLink';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+const ProfileScreen = () => {
+  const { width } = useWindowDimensions();
+  const [userData, setUserData] = useState({ name: '', email: '' });
+  const navigation = useNavigation(); // Hook to navigate
 
-export default function TabTwoScreen() {
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const name = user.displayName || 'No Name';
+        const email = user.email;
+        setUserData({ name, email });
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'auth/login' }], // make sure "Login" exists in your navigator
+      });
+    } catch (error) {
+      Alert.alert('Logout Failed', error.message);
+    }
+  };
+
+  const profileImage = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+
+  const menuItems = [
+    'Account',
+    'Display',
+    'Email settings',
+    "What’s New",
+    'FAQ',
+    'Terms of Service',
+    'Privacy Policy',
+  ];
+
+  const styles = createStyles(width);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Explore</ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image source={require('@/assets/images/react-logo.png')} style={{ alignSelf: 'center' }} />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Custom fonts">
-        <ThemedText>
-          Open <ThemedText type="defaultSemiBold">app/_layout.tsx</ThemedText> to see how to load{' '}
-          <ThemedText style={{ fontFamily: 'SpaceMono' }}>
-            custom fonts such as this one.
-          </ThemedText>
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/versions/latest/sdk/font">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user's current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful <ThemedText type="defaultSemiBold">react-native-reanimated</ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
-  );
-}
+    <ScrollView style={styles.container}>
+      <Text style={styles.header}>Profile</Text>
 
-const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-});
+      <View style={styles.profileBox}>
+        <View style={styles.editContainer}>
+          <TouchableOpacity style={styles.editButton}>
+            <Text style={styles.editText}>Edit Profile</Text>
+            <MaterialIcons name="edit" size={16} color="#e11d48" />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.profileContent}>
+          <Image source={{ uri: profileImage }} style={styles.avatar} />
+          <Text style={styles.name}>{userData.name}</Text>
+          <Text style={styles.email}>{userData.email}</Text>
+        </View>
+
+        <View style={styles.menuList}>
+          {menuItems.map((item, index) => (
+            <TouchableOpacity key={index}>
+              <Text style={styles.menuItem}>{item}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Text style={styles.logoutText}>Log out</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+};
+
+// Responsive styles based on device width
+const createStyles = (width) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: '#ffe4e6',
+      padding: width * 0.04,
+    },
+    header: {
+      fontSize: width * 0.06,
+      fontWeight: 'bold',
+      color: '#be123c',
+      marginBottom: width * 0.07,
+      marginTop: width * 0.15,
+    },
+    profileBox: {
+      backgroundColor: '#ffffff',
+      borderWidth: 0.5,
+      borderRadius: 12,
+      padding: width * 0.04,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.15,
+      shadowRadius: 6,
+      elevation: 5,
+    },
+    editContainer: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+    },
+    editButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    editText: {
+      color: '#e11d48',
+      fontWeight: '600',
+      marginRight: 4,
+      fontSize: width * 0.035,
+    },
+    profileContent: {
+      alignItems: 'center',
+      marginVertical: width * 0.04,
+    },
+    avatar: {
+      width: width * 0.24,
+      height: width * 0.24,
+      borderRadius: width * 0.12,
+      borderWidth: 2,
+      borderColor: '#93c5fd',
+    },
+    name: {
+      marginTop: 8,
+      fontSize: width * 0.045,
+      fontWeight: 'bold',
+      color: '#1f2937',
+    },
+    email: {
+      color: '#6b7280',
+      fontSize: width * 0.035,
+    },
+    menuList: {
+      marginTop: 8,
+    },
+    menuItem: {
+      fontSize: width * 0.04,
+      color: '#374151',
+      paddingVertical: width * 0.025,
+      borderBottomWidth: 1,
+      borderBottomColor: '#e5e7eb',
+    },
+    logoutButton: {
+      marginTop: width * 0.06,
+      backgroundColor: '#78350f',
+      paddingVertical: width * 0.025,
+      borderRadius: 8,
+      alignSelf: 'center',
+      paddingHorizontal: width * 0.08,
+      marginTop: width * 0.08
+    },
+    logoutText: {
+      color: '#ffffff',
+      fontWeight: '600',
+      textAlign: 'center',
+      fontSize: width * 0.04,
+    },
+  });
+
+export default ProfileScreen;
