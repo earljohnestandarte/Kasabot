@@ -9,15 +9,16 @@ import {
   useWindowDimensions,
   Alert,
 } from 'react-native';
+import { router } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { auth } from '@/services/firebaseConfig';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { useNavigation } from '@react-navigation/native'; // assuming React Navigation
+import { useNavigation } from '@react-navigation/native'; 
 
 const ProfileScreen = () => {
   const { width } = useWindowDimensions();
   const [userData, setUserData] = useState({ name: '', email: '' });
-  const navigation = useNavigation(); // Hook to navigate
+  const navigation = useNavigation(); 
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -34,10 +35,7 @@ const ProfileScreen = () => {
   const handleLogout = async () => {
     try {
       await signOut(auth);
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'auth/login' }], // make sure "Login" exists in your navigator
-      });
+      router.replace('/auth/login')
     } catch (error) {
       Alert.alert('Logout Failed', error.message);
     }

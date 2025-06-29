@@ -34,10 +34,6 @@ const TextTranslate = () => {
     console.error("User is not authenticated");
     return;
   }
-
-  console.log("User UID:", user.uid);
-
-
   // Set initial recent translations
   useEffect(() => {
   const load = async () => {
@@ -235,32 +231,35 @@ const TextTranslate = () => {
 
 
   
-  const toggleRecentTranslation = async (translationId) => {  // Use consistent parameter name
-    try {
-      // Find the translation to toggle
-      const translationToToggle = translations.find(t => t.id === translationId); // use translationId here
+  const toggleRecentTranslation = async (translationId) => {
+  try {
+    // Find the translation to toggle
+    const translationToToggle = translations.find(t => t.id === translationId);
+    if (!translationToToggle) return;
 
-      if (!translationToToggle) return;
+    const newFavoriteStatus = !translationToToggle.isFavorite;
 
-      const newFavoriteStatus = !translationToToggle.isFavorite;
+    // ✅ Optimistically update the UI immediately
+    setTranslations(prev =>
+      prev.map(translation =>
+        translation.id === translationId
+          ? { ...translation, isFavorite: newFavoriteStatus }
+          : translation
+      )
+    );
 
-      // Update Firestore document
-      const docRef = doc(db, 'users', user.uid, 'translations', translationId);
-      await updateDoc(docRef, {
-        isFavorite: newFavoriteStatus,
-      });
+    // ✅ Then update Firestore in the background
+    const docRef = doc(db, 'users', user.uid, 'translations', translationId);
+    await updateDoc(docRef, { isFavorite: newFavoriteStatus });
 
-      console.log("Toggle ID:", translationId);
-      console.log("User UID:", user?.uid);
+    console.log("Toggle ID:", translationId);
+    console.log("User UID:", user?.uid);
+  } catch (error) {
+    console.error("Failed to toggle favorite status in Firestore:", error);
+    // Optionally rollback if needed (less common in non-critical updates)
+  }
+};
 
-      // Update local state only after successful Firestore update
-      setTranslations(translations.map(translation =>
-        translation.id === translationId ? { ...translation, isFavorite: newFavoriteStatus } : translation
-      ));
-    } catch (error) {
-      console.error("Failed to toggle favorite status in Firestore:", error);
-    }
-  };
 
 
   const styles = createStyleSheet(theme, colorScheme, width, height);
@@ -272,7 +271,11 @@ const TextTranslate = () => {
       <ThemedView style={styles.recent_item_row}>
         <Text style={styles.recent_from}>{item.from}</Text>
         <Pressable onPress={() => toggleRecentTranslation(item.id)}>
-          <AntDesign name="star" size={20} color={item.isFavorite ? '#E8B931' : 'gray'} />
+          <AntDesign
+            name="star"
+            size={20}
+            color={item.isFavorite ? '#E8B931' : 'gray'}
+          />
         </Pressable>
       </ThemedView>
       <Text style={styles.recent_to}>{item.to}</Text>

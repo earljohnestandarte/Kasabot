@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import Animated, { LinearTransition, FadeIn, FadeOut, ZoomIn, ZoomOut, useSharedValue, useAnimatedStyle, withRepeat, withTiming } from 'react-native-reanimated';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, updateDoc } from 'firebase/firestore';
 import { db, auth } from '@/services/firebaseConfig'; // ensure your Firebase config is properly imported
 import { onAuthStateChanged } from "firebase/auth";
 import { Colors } from '@/constants/Colors';
@@ -142,6 +142,29 @@ const favorites = () => {
 
     return filtered;
   };
+  const handleUnfavorite = async (itemId) => {
+    // Optimistically update UI
+    setFavoriteTranslations((prev) =>
+      prev.filter((item) => item.id !== itemId)
+    );
+
+    // Remove from Firebase in the background
+    try {
+      const userId = user.uid;
+      const translationRef = collection(db, "users", userId, "translations");
+      const q = query(translationRef, where("__name__", "==", itemId));
+      const querySnapshot = await getDocs(q);
+      
+      if (!querySnapshot.empty) {
+        const docRef = querySnapshot.docs[0].ref;
+        await updateDoc(docRef, { isFavorite: false }); // <- ✅ This is the fix
+      }
+    } catch (error) {
+      console.error("Failed to update Firebase:", error);
+      // (Optional) Revert local state if needed
+    }
+  };
+
 
   useEffect(() => {
     if (searchText.trim() === '') {
@@ -170,14 +193,15 @@ const favorites = () => {
     : filterByDateRange(dateRange, favoriteTranslations);
 
 
+  
   const renderItem = ({ item }) => (
     <ThemedView style={styles.translation_item}>
       <Text style={styles.translation_type}>{item.translationType}</Text>
 
       <ThemedView style={styles.translation_row}>
         <Text style={styles.translation_from}>{item.from}</Text>
-        <Pressable>
-          <AntDesign name="star" size={20} color={item.isFavorite ? '#E8B931' : 'gray'} />
+        <Pressable onPress={() => handleUnfavorite(item.id)}>
+          <AntDesign name="star" size={20} color="#E8B931" />
         </Pressable>
       </ThemedView>
 
@@ -185,6 +209,7 @@ const favorites = () => {
       <Text style={styles.translation_date}>{new Date(item.date).toLocaleDateString()}</Text>
     </ThemedView>
   );
+
 
   return (
     <SafeAreaView style={styles.container}>
